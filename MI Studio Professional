@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MI Studio Pro | Test de Inteligencias Múltiples</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0F0F1A 0%, #1A1A2E 50%, #16213E 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #FFFFFF;
+      line-height: 1.6;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 2rem; min-height: 100vh; }
+    .bg-decoration { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+    .bg-decoration-1 { top: -20%; right: -10%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%); }
+    .bg-decoration-2 { bottom: -20%; left: -10%; width: 500px; height: 500px; background: radial-gradient(circle, rgba(236,72,153,0.08) 0%, transparent 70%); }
+    .screen { display: none; position: relative; z-index: 1; }
+    .screen.active { display: block; animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+    .welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 2rem; }
+    .logo-icon { font-size: 4.5rem; margin-bottom: 1rem; filter: drop-shadow(0 0 40px rgba(139,92,246,0.6)); animation: float 6s ease-in-out infinite; }
+    .title { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 300; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .subtitle { font-size: 1rem; color: rgba(255,255,255,0.5); letter-spacing: 0.4em; text-transform: uppercase; font-family: 'Inter', sans-serif; font-weight: 300; margin-bottom: 0.5rem; }
+    .badge { font-size: 0.85rem; color: rgba(139,92,246,0.8); letter-spacing: 0.2em; text-transform: uppercase; font-family: 'Inter', sans-serif; font-weight: 500; margin-bottom: 2rem; }
+    .divider { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, rgba(139,92,246,0.8), transparent); margin: 0 auto 2rem; }
+    .intro-text { font-size: 1.2rem; color: rgba(255,255,255,0.75); line-height: 1.9; font-style: italic; max-width: 550px; margin-bottom: 2rem; }
+    .stats-row { display: flex; justify-content: center; gap: 2.5rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+    .stat-item { text-align: center; }
+    .stat-number { font-size: 2rem; font-weight: 600; font-family: 'Inter', sans-serif; }
+    .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; }
+    .language-selector { display: flex; gap: 1rem; margin-bottom: 2rem; }
+    .lang-btn { padding: 0.75rem 1.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: rgba(255,255,255,0.6); font-family: 'Inter', sans-serif; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; }
+    .lang-btn:hover { background: rgba(255,255,255,0.1); }
+    .lang-btn.active { background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(236,72,153,0.3)); border-color: rgba(139,92,246,0.5); color: #FFFFFF; }
+    .input-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; width: 100%; max-width: 400px; }
+    .input-label { display: block; color: rgba(255,255,255,0.5); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.25em; margin-bottom: 1rem; font-family: 'Inter', sans-serif; }
+    .name-input { width: 100%; padding: 1rem; font-size: 1.3rem; background: transparent; border: none; border-bottom: 2px solid rgba(139,92,246,0.3); color: #FFFFFF; text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; outline: none; transition: border-color 0.3s; }
+    .name-input:focus { border-bottom-color: rgba(139,92,246,0.8); }
+    .name-input::placeholder { color: rgba(255,255,255,0.3); }
+    .btn-primary { padding: 1.3rem 4rem; font-size: 0.95rem; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); color: #FFFFFF; border: none; border-radius: 60px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 15px 50px rgba(139,92,246,0.4); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 60px rgba(139,92,246,0.5); }
+    .btn-primary:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); cursor: not-allowed; box-shadow: none; }
+    .btn-secondary { padding: 1.1rem 3rem; font-size: 0.85rem; font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.2); border-radius: 50px; cursor: pointer; transition: all 0.3s ease; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.3); }
+    .disclaimer { margin-top: 2rem; padding: 1.5rem; background: rgba(255,255,255,0.02); border-radius: 12px; max-width: 500px; }
+    .disclaimer-title { color: rgba(255,255,255,0.6); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.75rem; font-family: 'Inter', sans-serif; }
+    .disclaimer-text { color: rgba(255,255,255,0.4); font-size: 0.8rem; font-family: 'Inter', sans-serif; line-height: 1.7; }
+    .disclaimer-text strong { color: rgba(255,255,255,0.6); }
+    .privacy-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 20px; color: #22C55E; font-size: 0.75rem; font-family: 'Inter', sans-serif; margin-top: 1rem; }
+    .test-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .test-user { color: rgba(255,255,255,0.4); font-size: 0.85rem; font-family: 'Inter', sans-serif; }
+    .test-section { color: rgba(139,92,246,0.8); font-size: 0.75rem; font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.15em; }
+    .test-counter { color: rgba(255,255,255,0.8); font-size: 1rem; font-family: 'Inter', sans-serif; font-weight: 600; }
+    .progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 2rem; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #8B5CF6, #EC4899); border-radius: 10px; transition: width 0.5s ease-out; }
+    .question-container { display: flex; flex-direction: column; justify-content: center; min-height: 60vh; }
+    .question-text { font-size: clamp(1.3rem, 3.5vw, 1.8rem); font-weight: 400; line-height: 1.7; margin-bottom: 2.5rem; text-align: center; }
+    .options-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .option-btn { padding: 1.15rem 1.4rem; font-size: 1.05rem; font-family: 'Cormorant Garamond', Georgia, serif; background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; cursor: pointer; transition: all 0.3s ease; text-align: left; display: flex; align-items: center; gap: 1rem; }
+    .option-btn:hover:not(:disabled) { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+    .option-btn.selected { background: linear-gradient(135deg, rgba(139,92,246,0.3) 0%, rgba(236,72,153,0.3) 100%); border-color: rgba(139,92,246,0.5); color: #FFFFFF; transform: scale(1.02); }
+    .option-btn:disabled:not(.selected) { opacity: 0.4; cursor: default; }
+    .option-letter { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; font-family: 'Inter', sans-serif; flex-shrink: 0; }
+    .option-btn.selected .option-letter { background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+    .section-dots { display: flex; justify-content: center; gap: 6px; margin-top: 2rem; flex-wrap: wrap; }
+    .section-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.1); transition: all 0.3s ease; }
+    .section-dot.completed { background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+    .section-dot.current { background: rgba(139,92,246,0.5); }
+    .results-header { text-align: center; margin-bottom: 2.5rem; }
+    .results-label { color: rgba(139,92,246,0.8); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4em; margin-bottom: 1rem; font-family: 'Inter', sans-serif; }
+    .results-name { font-size: clamp(2rem, 5vw, 3rem); font-weight: 300; margin-bottom: 0.5rem; }
+    .profile-card { background: linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(236,72,153,0.12) 100%); border: 1px solid rgba(139,92,246,0.25); border-radius: 24px; padding: 2.5rem; text-align: center; margin-bottom: 3rem; position: relative; overflow: hidden; }
+    .profile-emoji-bg { position: absolute; top: -50px; right: -50px; font-size: 8rem; opacity: 0.1; }
+    .profile-emoji { font-size: 3rem; margin-bottom: 1rem; display: block; }
+    .profile-title { font-size: 2rem; margin-bottom: 1rem; font-weight: 400; }
+    .profile-description { color: rgba(255,255,255,0.7); font-size: 1.1rem; line-height: 1.7; font-style: italic; max-width: 600px; margin: 0 auto 1.5rem; }
+    .profile-advice { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1rem 1.5rem; margin-top: 1.5rem; }
+    .profile-advice p { color: rgba(255,255,255,0.6); font-size: 0.85rem; font-family: 'Inter', sans-serif; margin: 0; }
+    .profile-advice strong { color: rgba(255,255,255,0.8); }
+    .chart-container { background: rgba(255,255,255,0.02); border-radius: 20px; padding: 2rem; margin-bottom: 3rem; }
+    .chart-title { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 1.5rem; font-family: 'Inter', sans-serif; text-align: center; }
+    .chart-item { margin-bottom: 1rem; }
+    .chart-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .chart-item-left { display: flex; align-items: center; gap: 0.75rem; }
+    .chart-item-icon { font-size: 1.3rem; }
+    .chart-item-name { font-size: 1rem; }
+    .chart-item-right { display: flex; align-items: center; gap: 0.75rem; }
+    .chart-item-level { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Inter', sans-serif; }
+    .chart-item-percentage { font-size: 1.1rem; font-weight: 600; font-family: 'Inter', sans-serif; min-width: 45px; text-align: right; }
+    .chart-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+    .chart-bar-fill { height: 100%; border-radius: 10px; transition: width 1s ease-out; }
+    .section-title { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 1.5rem; font-family: 'Inter', sans-serif; }
+    .intelligence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
+    .intelligence-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 1.5rem; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .intelligence-card:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
+    .intelligence-card-glow { position: absolute; top: 0; right: 0; width: 120px; height: 120px; border-radius: 50%; transform: translate(30%, -30%); opacity: 0.15; }
+    .intelligence-card-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+    .intelligence-card-icon { font-size: 2.2rem; }
+    .intelligence-card-info { flex: 1; }
+    .intelligence-card-name { font-size: 1.15rem; margin-bottom: 0.25rem; font-weight: 500; }
+    .intelligence-card-subtitle { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Inter', sans-serif; }
+    .intelligence-card-percentage { font-size: 1.6rem; font-weight: 600; font-family: 'Inter', sans-serif; }
+    .intelligence-card-description { color: rgba(255,255,255,0.6); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem; }
+    .intelligence-card-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .intelligence-tag { padding: 0.3rem 0.65rem; border-radius: 20px; font-size: 0.7rem; font-family: 'Inter', sans-serif; }
+    .intelligence-card-details { display: none; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 1rem; margin-top: 0.5rem; }
+    .intelligence-card-details.show { display: block; animation: fadeIn 0.3s ease-out; }
+    .details-section-title { color: rgba(255,255,255,0.5); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; font-family: 'Inter', sans-serif; }
+    .details-section-content { color: rgba(255,255,255,0.8); font-size: 0.85rem; margin-bottom: 1rem; }
+    .details-section-content:last-child { margin-bottom: 0; }
+    .toggle-details { text-align: center; margin-top: 0.5rem; color: rgba(255,255,255,0.3); font-size: 0.7rem; font-family: 'Inter', sans-serif; }
+    .other-intelligences { background: rgba(255,255,255,0.02); border-radius: 18px; padding: 1.5rem; margin-bottom: 3rem; }
+    .other-section-title { color: rgba(255,255,255,0.5); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 1rem; font-family: 'Inter', sans-serif; }
+    .other-section-title:not(:first-child) { margin-top: 1.5rem; }
+    .other-items { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .other-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(255,255,255,0.05); border-radius: 30px; }
+    .other-item.latent { background: rgba(255,255,255,0.03); opacity: 0.7; }
+    .other-item-icon { font-size: 1.2rem; }
+    .other-item-name { font-size: 0.9rem; }
+    .other-item-percentage { font-size: 0.85rem; font-family: 'Inter', sans-serif; font-weight: 600; }
+    .career-section { background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%); border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 20px; padding: 2rem; margin-bottom: 3rem; }
+    .career-title { color: #22C55E; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 1.5rem; font-family: 'Inter', sans-serif; text-align: center; }
+    .career-intro { color: rgba(255,255,255,0.7); font-size: 1rem; text-align: center; margin-bottom: 2rem; font-style: italic; }
+    .career-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .career-category { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 1.25rem; }
+    .career-category-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+    .career-category-title { color: #FFFFFF; font-size: 1rem; margin-bottom: 0.75rem; font-weight: 500; }
+    .career-list { list-style: none; }
+    .career-list li { color: rgba(255,255,255,0.6); font-size: 0.85rem; padding: 0.3rem 0; font-family: 'Inter', sans-serif; }
+    .career-list li::before { content: '→ '; color: rgba(34, 197, 94, 0.6); }
+    .results-footer { text-align: center; }
+    .footer-disclaimer { padding: 1.5rem; background: rgba(255,255,255,0.02); border-radius: 12px; margin-top: 2rem; }
+    .footer-disclaimer p { color: rgba(255,255,255,0.4); font-size: 0.75rem; font-family: 'Inter', sans-serif; margin-bottom: 0.5rem; }
+    .footer-disclaimer p:last-child { margin-bottom: 0; }
+    @media (max-width: 600px) {
+      .container { padding: 1rem; }
+      .stats-row { gap: 1.5rem; }
+      .intelligence-grid { grid-template-columns: 1fr; }
+      .career-grid { grid-template-columns: 1fr; }
+      .btn-primary { padding: 1rem 2.5rem; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decoration bg-decoration-1"></div>
+  <div class="bg-decoration bg-decoration-2"></div>
+  <div class="container">
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="screen active welcome-screen">
+      <div class="logo-icon">🧠</div>
+      <h1 class="title">MI Studio</h1>
+      <p class="subtitle">Multiple Intelligences</p>
+      <p class="badge">Professional Assessment</p>
+      <div class="divider"></div>
+      <div class="language-selector">
+        <button class="lang-btn active" data-lang="es" onclick="setLanguage('es')">🇪🇸 Español</button>
+        <button class="lang-btn" data-lang="pt" onclick="setLanguage('pt')">🇧🇷 Português</button>
+      </div>
+      <p class="intro-text" data-i18n="intro">Descubre tu perfil único de inteligencias basado en la teoría de <strong>Howard Gardner</strong>.</p>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-number" style="color: #8B5CF6;">45</div><div class="stat-label" data-i18n="questions">Preguntas</div></div>
+        <div class="stat-item"><div class="stat-number" style="color: #EC4899;">9</div><div class="stat-label" data-i18n="intelligences">Inteligencias</div></div>
+        <div class="stat-item"><div class="stat-number" style="color: #10B981;">10'</div><div class="stat-label" data-i18n="minutes">Minutos</div></div>
+      </div>
+      <div class="input-box">
+        <label class="input-label" data-i18n="nameLabel">¿Cómo te llamas?</label>
+        <input type="text" id="user-name" class="name-input" data-i18n-placeholder="namePlaceholder" placeholder="Tu nombre...">
+      </div>
+      <button id="start-btn" class="btn-primary" disabled data-i18n="startBtn">Comenzar Evaluación</button>
+      <div class="disclaimer">
+        <div class="disclaimer-title" data-i18n="disclaimerTitle">⚠️ Aviso Importante</div>
+        <div class="disclaimer-text" data-i18n="disclaimerText">Este test <strong>no es una evaluación oficial ni clínica</strong>. Es una herramienta de autoconocimiento inspirada en la teoría de Inteligencias Múltiples de Howard Gardner (1983) y basada en metodologías reconocidas como el MIDAS y otros instrumentos validados. Los resultados son orientativos.</div>
+        <div class="privacy-badge"><span>🔒</span><span data-i18n="privacyBadge">No recopilamos ni almacenamos datos personales</span></div>
+      </div>
+    </div>
+    <!-- Test Screen -->
+    <div id="test-screen" class="screen">
+      <div class="test-header">
+        <span id="test-user" class="test-user"></span>
+        <span id="test-section" class="test-section"></span>
+        <span id="test-counter" class="test-counter"></span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width: 0%"></div></div>
+      <div class="question-container">
+        <h2 id="question-text" class="question-text"></h2>
+        <div id="options-list" class="options-list"></div>
+      </div>
+      <div class="section-dots" id="section-dots"></div>
+    </div>
+    <!-- Results Screen -->
+    <div id="results-screen" class="screen">
+      <div class="results-header">
+        <p class="results-label" data-i18n="resultsLabel">Perfil de Inteligencias Múltiples</p>
+        <h1 id="results-name" class="results-name"></h1>
+        <div class="divider"></div>
+      </div>
+      <div id="profile-card" class="profile-card"></div>
+      <div class="chart-container">
+        <h3 class="chart-title">📊 <span data-i18n="fullProfile">Tu Perfil Completo</span></h3>
+        <div id="chart-items"></div>
+      </div>
+      <h3 class="section-title">🔥 <span data-i18n="dominantTitle">Inteligencias Dominantes</span></h3>
+      <div id="dominant-cards" class="intelligence-grid"></div>
+      <div id="other-intelligences" class="other-intelligences"></div>
+      <div id="career-section" class="career-section"></div>
+      <div class="results-footer">
+        <button class="btn-secondary" onclick="restartTest()" data-i18n="restartBtn">Realizar otro test</button>
+        <div class="footer-disclaimer">
+          <p data-i18n="footerDisclaimer1">Basado en la teoría de Inteligencias Múltiples de Howard Gardner (1983)</p>
+          <p data-i18n="footerDisclaimer2">Este test es una herramienta de autoconocimiento, no un diagnóstico clínico.</p>
+          <p data-i18n="footerDisclaimer3">🔒 Tus respuestas se procesan localmente. No almacenamos ningún dato.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // ==================== DATA ====================
+    const translations = {
+      es: {
+        intro: 'Descubre tu perfil único de inteligencias basado en la teoría de <strong>Howard Gardner</strong>.',
+        questions: 'Preguntas', intelligences: 'Inteligencias', minutes: 'Minutos',
+        nameLabel: '¿Cómo te llamas?', namePlaceholder: 'Tu nombre...', startBtn: 'Comenzar Evaluación',
+        disclaimerTitle: '⚠️ Aviso Importante',
+        disclaimerText: 'Este test <strong>no es una evaluación oficial ni clínica</strong>. Es una herramienta de autoconocimiento inspirada en la teoría de Inteligencias Múltiples de Howard Gardner (1983) y basada en metodologías reconocidas como el MIDAS y otros instrumentos validados.',
+        privacyBadge: 'No recopilamos ni almacenamos datos personales',
+        resultsLabel: 'Perfil de Inteligencias Múltiples', fullProfile: 'Tu Perfil Completo',
+        dominantTitle: 'Inteligencias Dominantes', developingTitle: '⚡ En desarrollo',
+        latentTitle: '💤 Latentes (potencial por desarrollar)', restartBtn: 'Realizar otro test',
+        footerDisclaimer1: 'Basado en la teoría de Inteligencias Múltiples de Howard Gardner (1983)',
+        footerDisclaimer2: 'Este test es una herramienta de autoconocimiento, no un diagnóstico clínico.',
+        footerDisclaimer3: '🔒 Tus respuestas se procesan localmente. No almacenamos ningún dato.',
+        careerTitle: '🎯 Áreas y Roles Recomendados',
+        careerIntro: 'Basado en tu perfil único, estas son las áreas donde podrías destacar:',
+        advice: 'Consejo', careers: 'Carreras afines', moreInfo: '▼ más info', lessInfo: '▲ menos',
+        sections: ['Preferencias', 'Aprendizaje', 'Trabajo', 'Problemas', 'Relaciones', 'Reflexión', 'Naturaleza', 'Música', 'Cuerpo'],
+        levels: { dominant: 'Dominante', strong: 'Fuerte', developing: 'En desarrollo', latent: 'Latente' }
+      },
+      pt: {
+        intro: 'Descubra seu perfil único de inteligências baseado na teoria de <strong>Howard Gardner</strong>.',
+        questions: 'Perguntas', intelligences: 'Inteligências', minutes: 'Minutos',
+        nameLabel: 'Qual é o seu nome?', namePlaceholder: 'Seu nome...', startBtn: 'Começar Avaliação',
+        disclaimerTitle: '⚠️ Aviso Importante',
+        disclaimerText: 'Este teste <strong>não é uma avaliação oficial nem clínica</strong>. É uma ferramenta de autoconhecimento inspirada na teoria das Inteligências Múltiplas de Howard Gardner (1983) e baseada em metodologias reconhecidas.',
+        privacyBadge: 'Não coletamos nem armazenamos dados pessoais',
+        resultsLabel: 'Perfil de Inteligências Múltiplas', fullProfile: 'Seu Perfil Completo',
+        dominantTitle: 'Inteligências Dominantes', developingTitle: '⚡ Em desenvolvimento',
+        latentTitle: '💤 Latentes (potencial a desenvolver)', restartBtn: 'Fazer outro teste',
+        footerDisclaimer1: 'Baseado na teoria das Inteligências Múltiplas de Howard Gardner (1983)',
+        footerDisclaimer2: 'Este teste é uma ferramenta de autoconhecimento, não um diagnóstico clínico.',
+        footerDisclaimer3: '🔒 Suas respostas são processadas localmente. Não armazenamos nenhum dado.',
+        careerTitle: '🎯 Áreas e Funções Recomendadas',
+        careerIntro: 'Baseado no seu perfil único, estas são as áreas onde você poderia se destacar:',
+        advice: 'Conselho', careers: 'Carreiras afins', moreInfo: '▼ mais info', lessInfo: '▲ menos',
+        sections: ['Preferências', 'Aprendizagem', 'Trabalho', 'Problemas', 'Relações', 'Reflexão', 'Natureza', 'Música', 'Corpo'],
+        levels: { dominant: 'Dominante', strong: 'Forte', developing: 'Em desenvolvimento', latent: 'Latente' }
+      }
+    };
+
+    const questionsData = {
+      es: [
+        {id:1,section:0,text:"Cuando tienes tiempo libre, ¿qué actividad te atrae más?",options:[{id:'A',text:'Leer, escribir o podcasts',scores:{linguistic:3}},{id:'B',text:'Puzzles o juegos de estrategia',scores:{logical:3}},{id:'C',text:'Dibujar, fotografiar o diseñar',scores:{visual:3}},{id:'D',text:'Escuchar música o tocar instrumento',scores:{musical:3}},{id:'E',text:'Deporte o actividad física',scores:{kinesthetic:3}}]},
+        {id:2,section:0,text:"En un evento social, ¿dónde te encontrarían?",options:[{id:'A',text:'Conversando con pocas personas',scores:{intrapersonal:2,interpersonal:1}},{id:'B',text:'En el centro, conectando gente',scores:{interpersonal:3}},{id:'C',text:'Observando desde un lugar tranquilo',scores:{intrapersonal:3}},{id:'D',text:'Cerca de la música',scores:{musical:2,kinesthetic:1}},{id:'E',text:'Prefiero evitar fiestas grandes',scores:{intrapersonal:2,naturalist:1}}]},
+        {id:3,section:0,text:"¿Qué contenido consumes más online?",options:[{id:'A',text:'Artículos y blogs',scores:{linguistic:3}},{id:'B',text:'Documentales y tutoriales',scores:{logical:2,naturalist:1}},{id:'C',text:'Arte visual y diseño',scores:{visual:3}},{id:'D',text:'Música y conciertos',scores:{musical:3}},{id:'E',text:'Filosofía y desarrollo personal',scores:{existential:3}}]},
+        {id:4,section:0,text:"Al viajar, ¿qué exploras primero?",options:[{id:'A',text:'Museos y galerías',scores:{visual:2,linguistic:1}},{id:'B',text:'Parques naturales',scores:{naturalist:3}},{id:'C',text:'Escena musical local',scores:{musical:3}},{id:'D',text:'Actividades de aventura',scores:{kinesthetic:3}},{id:'E',text:'Conocer gente local',scores:{interpersonal:3}}]},
+        {id:5,section:0,text:"¿Qué regalo te haría más ilusión?",options:[{id:'A',text:'Un libro especial',scores:{linguistic:3}},{id:'B',text:'Algo tecnológico',scores:{logical:2,visual:1}},{id:'C',text:'Una experiencia',scores:{kinesthetic:2,musical:1}},{id:'D',text:'Algo con significado profundo',scores:{intrapersonal:2,existential:1}},{id:'E',text:'Tiempo de calidad con seres queridos',scores:{interpersonal:3}}]},
+        {id:6,section:1,text:"¿Cómo aprendes algo nuevo?",options:[{id:'A',text:'Leyendo documentación',scores:{linguistic:3}},{id:'B',text:'Vídeos y diagramas',scores:{visual:3}},{id:'C',text:'Practicando directamente',scores:{kinesthetic:3}},{id:'D',text:'Discutiéndolo con alguien',scores:{interpersonal:2,linguistic:1}},{id:'E',text:'Entendiendo la lógica',scores:{logical:3}}]},
+        {id:7,section:1,text:"¿Cómo recuerdas mejor?",options:[{id:'A',text:'Escribiendo o repitiendo',scores:{linguistic:3}},{id:'B',text:'Visualizando esquemas',scores:{visual:3}},{id:'C',text:'Asociando con movimientos',scores:{kinesthetic:3}},{id:'D',text:'Creando melodías',scores:{musical:3}},{id:'E',text:'Conectando con lo que sé',scores:{logical:2,intrapersonal:1}}]},
+        {id:8,section:1,text:"¿Cómo explicarías algo complejo?",options:[{id:'A',text:'Con analogías o historias',scores:{linguistic:3}},{id:'B',text:'Dibujando diagramas',scores:{visual:3}},{id:'C',text:'Con ejemplos prácticos',scores:{kinesthetic:3}},{id:'D',text:'Paso a paso lógico',scores:{logical:3}},{id:'E',text:'Adaptándome al oyente',scores:{interpersonal:3}}]},
+        {id:9,section:1,text:"¿Qué te frustra en un curso?",options:[{id:'A',text:'Demasiada teoría',scores:{kinesthetic:3}},{id:'B',text:'Visuales pobres',scores:{visual:3}},{id:'C',text:'No poder interactuar',scores:{interpersonal:2,linguistic:1}},{id:'D',text:'Falta de estructura',scores:{logical:3}},{id:'E',text:'No entender el propósito',scores:{existential:3}}]},
+        {id:10,section:1,text:"¿Qué tipo de libro prefieres?",options:[{id:'A',text:'Novelas bien escritas',scores:{linguistic:3}},{id:'B',text:'No-ficción informativa',scores:{logical:2,linguistic:1}},{id:'C',text:'Libros ilustrados',scores:{visual:3}},{id:'D',text:'Filosofía y psicología',scores:{existential:3}},{id:'E',text:'Guías prácticas',scores:{kinesthetic:2,logical:1}}]},
+        {id:11,section:2,text:"¿Qué tareas te dan más energía?",options:[{id:'A',text:'Escribir informes',scores:{linguistic:3}},{id:'B',text:'Analizar datos',scores:{logical:3}},{id:'C',text:'Crear contenido visual',scores:{visual:3}},{id:'D',text:'Reuniones y trabajo en equipo',scores:{interpersonal:3}},{id:'E',text:'Planificar estrategia',scores:{existential:2,logical:1}}]},
+        {id:12,section:2,text:"¿Cuál es tu estilo de liderazgo?",options:[{id:'A',text:'Defino objetivos y doy autonomía',scores:{intrapersonal:2,interpersonal:1}},{id:'B',text:'Facilito comunicación',scores:{interpersonal:3}},{id:'C',text:'Creo estructuras y métricas',scores:{logical:3}},{id:'D',text:'Inspiro con visión',scores:{existential:2,interpersonal:1}},{id:'E',text:'Trabajo codo a codo',scores:{kinesthetic:3}}]},
+        {id:13,section:2,text:"¿Qué detectas fácil en reuniones?",options:[{id:'A',text:'Errores lógicos',scores:{logical:3}},{id:'B',text:'Estado emocional del grupo',scores:{interpersonal:3}},{id:'C',text:'Problemas visuales',scores:{visual:3}},{id:'D',text:'Falta de propósito',scores:{existential:3}},{id:'E',text:'Comunicación confusa',scores:{linguistic:3}}]},
+        {id:14,section:2,text:"¿Cómo organizas tu espacio?",options:[{id:'A',text:'Por categorías lógicas',scores:{logical:2,naturalist:1}},{id:'B',text:'Visualmente atractivo',scores:{visual:3}},{id:'C',text:'Funcional y práctico',scores:{kinesthetic:3}},{id:'D',text:'Con libros y notas',scores:{linguistic:3}},{id:'E',text:'Con plantas y luz natural',scores:{naturalist:3}}]},
+        {id:15,section:2,text:"Ante un conflicto de equipo...",options:[{id:'A',text:'Analizo hechos objetivamente',scores:{logical:3}},{id:'B',text:'Hablo con cada persona',scores:{interpersonal:3}},{id:'C',text:'Reflexiono mi parte',scores:{intrapersonal:3}},{id:'D',text:'Escribo para clarificar',scores:{linguistic:3}},{id:'E',text:'Propongo actividad conjunta',scores:{kinesthetic:2,interpersonal:1}}]},
+        {id:16,section:3,text:"Ante un problema complejo...",options:[{id:'A',text:'Lo descompongo en partes',scores:{logical:3}},{id:'B',text:'Lo visualizo con diagramas',scores:{visual:3}},{id:'C',text:'Lo hablo con alguien',scores:{interpersonal:2,linguistic:1}},{id:'D',text:'Reflexiono a solas',scores:{intrapersonal:3}},{id:'E',text:'Busco patrones similares',scores:{naturalist:2,logical:1}}]},
+        {id:17,section:3,text:"¿Cómo tomas decisiones?",options:[{id:'A',text:'Analizo pros y contras',scores:{logical:3}},{id:'B',text:'Confío en mi intuición',scores:{intrapersonal:2,kinesthetic:1}},{id:'C',text:'Consulto con otros',scores:{interpersonal:3}},{id:'D',text:'Reflexiono el propósito',scores:{existential:3}},{id:'E',text:'Investigo a fondo',scores:{linguistic:2,logical:1}}]},
+        {id:18,section:3,text:"Cuando algo sale mal...",options:[{id:'A',text:'Analizo qué falló',scores:{logical:3}},{id:'B',text:'Proceso mis emociones',scores:{intrapersonal:3}},{id:'C',text:'Busco apoyo en otros',scores:{interpersonal:3}},{id:'D',text:'Lo veo como lección',scores:{existential:3}},{id:'E',text:'Paso a la acción',scores:{kinesthetic:3}}]},
+        {id:19,section:3,text:"¿Qué problemas disfrutas más?",options:[{id:'A',text:'Lógicos o matemáticos',scores:{logical:3}},{id:'B',text:'De diseño visual',scores:{visual:3}},{id:'C',text:'Conflictos interpersonales',scores:{interpersonal:3}},{id:'D',text:'Prácticos con acción',scores:{kinesthetic:3}},{id:'E',text:'Dilemas éticos',scores:{existential:3}}]},
+        {id:20,section:3,text:"¿De dónde viene tu creatividad?",options:[{id:'A',text:'De las palabras',scores:{linguistic:3}},{id:'B',text:'De imágenes y arte',scores:{visual:3}},{id:'C',text:'De la música',scores:{musical:3}},{id:'D',text:'Del movimiento',scores:{kinesthetic:3}},{id:'E',text:'De conversaciones',scores:{interpersonal:2,existential:1}}]},
+        {id:21,section:4,text:"¿Cómo expresas afecto?",options:[{id:'A',text:'Con palabras',scores:{linguistic:3}},{id:'B',text:'Con actos de servicio',scores:{kinesthetic:3}},{id:'C',text:'Con tiempo de calidad',scores:{interpersonal:3}},{id:'D',text:'Con regalos visuales',scores:{visual:2,interpersonal:1}},{id:'E',text:'Con contacto físico',scores:{kinesthetic:2,interpersonal:1}}]},
+        {id:22,section:4,text:"¿Qué valoras en una amistad?",options:[{id:'A',text:'Conversaciones estimulantes',scores:{linguistic:2,interpersonal:1}},{id:'B',text:'Lealtad y presencia',scores:{interpersonal:3}},{id:'C',text:'Actividades compartidas',scores:{kinesthetic:3}},{id:'D',text:'Honestidad mutua',scores:{intrapersonal:2,interpersonal:1}},{id:'E',text:'Temas profundos',scores:{existential:3}}]},
+        {id:23,section:4,text:"¿Percibes fácil las emociones de otros?",options:[{id:'A',text:'Muy fácil, automático',scores:{interpersonal:3}},{id:'B',text:'Bien si presto atención',scores:{interpersonal:2}},{id:'C',text:'Depende del contexto',scores:{interpersonal:1,intrapersonal:1}},{id:'D',text:'Me cuesta, prefiero directez',scores:{logical:2}},{id:'E',text:'Atento a mis emociones',scores:{intrapersonal:3}}]},
+        {id:24,section:4,text:"¿Tu rol natural en grupos?",options:[{id:'A',text:'Mediador que busca armonía',scores:{interpersonal:3}},{id:'B',text:'Estratega que planifica',scores:{logical:3}},{id:'C',text:'Comunicador que articula',scores:{linguistic:3}},{id:'D',text:'Visionario que inspira',scores:{existential:3}},{id:'E',text:'Observador reflexivo',scores:{intrapersonal:3}}]},
+        {id:25,section:4,text:"¿Cómo manejas emociones difíciles?",options:[{id:'A',text:'Reflexión interna',scores:{intrapersonal:3}},{id:'B',text:'Hablando con alguien',scores:{interpersonal:3}},{id:'C',text:'Ejercicio físico',scores:{kinesthetic:3}},{id:'D',text:'Escribiendo',scores:{linguistic:3}},{id:'E',text:'Con música',scores:{musical:3}}]},
+        {id:26,section:5,text:"¿Reflexionas sobre tu propósito?",options:[{id:'A',text:'Constantemente',scores:{existential:3}},{id:'B',text:'En momentos de cambio',scores:{existential:2,intrapersonal:1}},{id:'C',text:'Ocasionalmente',scores:{existential:1,intrapersonal:1}},{id:'D',text:'Raramente',scores:{kinesthetic:2}},{id:'E',text:'Solo con otros',scores:{interpersonal:2}}]},
+        {id:27,section:5,text:"¿Conoces tus fortalezas y debilidades?",options:[{id:'A',text:'Muy bien, trabajo en ello',scores:{intrapersonal:3}},{id:'B',text:'Bastante bien',scores:{intrapersonal:2}},{id:'C',text:'Más mis fortalezas',scores:{intrapersonal:1}},{id:'D',text:'Dependo del feedback',scores:{interpersonal:2}},{id:'E',text:'No dedico tiempo a eso',scores:{kinesthetic:1,logical:1}}]},
+        {id:28,section:5,text:"¿Cómo recargas energía?",options:[{id:'A',text:'Tiempo a solas',scores:{intrapersonal:3}},{id:'B',text:'Ejercicio',scores:{kinesthetic:3}},{id:'C',text:'Música',scores:{musical:3}},{id:'D',text:'Naturaleza',scores:{naturalist:3}},{id:'E',text:'Con personas queridas',scores:{interpersonal:3}}]},
+        {id:29,section:5,text:"¿Qué te mantiene despierto?",options:[{id:'A',text:'Preguntas sobre el sentido',scores:{existential:3}},{id:'B',text:'Problemas sin resolver',scores:{logical:3}},{id:'C',text:'Situaciones interpersonales',scores:{interpersonal:3}},{id:'D',text:'Ideas creativas',scores:{visual:2,kinesthetic:1}},{id:'E',text:'Raramente, duermo bien',scores:{kinesthetic:2}}]},
+        {id:30,section:5,text:"¿Cómo es tu diálogo interno?",options:[{id:'A',text:'Verbal, como conversación',scores:{linguistic:2,intrapersonal:1}},{id:'B',text:'Visual, en imágenes',scores:{visual:3}},{id:'C',text:'Analítico, evaluando',scores:{logical:3}},{id:'D',text:'Emocional',scores:{intrapersonal:3}},{id:'E',text:'Musical, con melodías',scores:{musical:3}}]},
+        {id:31,section:6,text:"¿Conexión con la naturaleza?",options:[{id:'A',text:'Profunda, la necesito',scores:{naturalist:3}},{id:'B',text:'Disfruto actividades outdoor',scores:{naturalist:2,kinesthetic:1}},{id:'C',text:'Moderada',scores:{naturalist:1}},{id:'D',text:'Prefiero urbano',scores:{visual:1,logical:1}},{id:'E',text:'Más con personas',scores:{interpersonal:2}}]},
+        {id:32,section:6,text:"¿Identificas patrones fácilmente?",options:[{id:'A',text:'Muy fácil, natural',scores:{naturalist:2,logical:1}},{id:'B',text:'Bien si me concentro',scores:{logical:2}},{id:'C',text:'Depende del sistema',scores:{logical:1,visual:1}},{id:'D',text:'Me cuesta',scores:{interpersonal:1}},{id:'E',text:'Prefiero el conjunto',scores:{existential:2}}]},
+        {id:33,section:6,text:"¿Cómo organizas información?",options:[{id:'A',text:'Por categorías lógicas',scores:{logical:2,naturalist:1}},{id:'B',text:'Por colores/apariencia',scores:{visual:3}},{id:'C',text:'Por uso práctico',scores:{kinesthetic:3}},{id:'D',text:'Por significado personal',scores:{intrapersonal:3}},{id:'E',text:'Por similitudes naturales',scores:{naturalist:3}}]},
+        {id:34,section:6,text:"¿Identificas plantas/animales?",options:[{id:'A',text:'Sí, me interesa mucho',scores:{naturalist:3}},{id:'B',text:'Lo básico',scores:{naturalist:2}},{id:'C',text:'No especialmente',scores:{naturalist:0}},{id:'D',text:'Me interesa la ciencia',scores:{logical:2,naturalist:1}},{id:'E',text:'Prefiero su belleza',scores:{visual:2,existential:1}}]},
+        {id:35,section:6,text:"¿Te afecta el clima?",options:[{id:'A',text:'Mucho, soy sensible',scores:{naturalist:3,kinesthetic:1}},{id:'B',text:'Afecta mi ánimo',scores:{naturalist:2,intrapersonal:1}},{id:'C',text:'Me adapto bien',scores:{kinesthetic:2}},{id:'D',text:'Poco',scores:{logical:2}},{id:'E',text:'Solo si afecta planes',scores:{logical:1,kinesthetic:1}}]},
+        {id:36,section:7,text:"¿Papel de la música en tu vida?",options:[{id:'A',text:'Central, siempre hay música',scores:{musical:3}},{id:'B',text:'Importante en momentos',scores:{musical:2}},{id:'C',text:'La disfruto a veces',scores:{musical:1}},{id:'D',text:'Prefiero silencio',scores:{naturalist:2,intrapersonal:1}},{id:'E',text:'Me distrae',scores:{logical:2}}]},
+        {id:37,section:7,text:"¿Recuerdas melodías fácilmente?",options:[{id:'A',text:'Muy fácil, con detalle',scores:{musical:3}},{id:'B',text:'Las principales sí',scores:{musical:2}},{id:'C',text:'Reconozco pero no tarareo',scores:{musical:1}},{id:'D',text:'Me cuesta mucho',scores:{musical:0}},{id:'E',text:'Recuerdo mejor letras',scores:{linguistic:2}}]},
+        {id:38,section:7,text:"¿Tocas algún instrumento?",options:[{id:'A',text:'Sí, activamente',scores:{musical:3,kinesthetic:1}},{id:'B',text:'Casualmente o en pasado',scores:{musical:2}},{id:'C',text:'No, pero me gustaría',scores:{musical:1}},{id:'D',text:'No, nunca me atrajo',scores:{musical:0}},{id:'E',text:'Prefiero cantar/ritmos',scores:{musical:2,kinesthetic:1}}]},
+        {id:39,section:7,text:"¿Reacción a desafinación?",options:[{id:'A',text:'Me molesta mucho',scores:{musical:3}},{id:'B',text:'Lo noto pero tolero',scores:{musical:2}},{id:'C',text:'A veces lo noto',scores:{musical:1}},{id:'D',text:'Raramente me doy cuenta',scores:{musical:0}},{id:'E',text:'Me fijo en el mensaje',scores:{linguistic:2}}]},
+        {id:40,section:7,text:"¿La música afecta tu ánimo?",options:[{id:'A',text:'Profundamente',scores:{musical:3,intrapersonal:1}},{id:'B',text:'Bastante',scores:{musical:2}},{id:'C',text:'Algo',scores:{musical:1}},{id:'D',text:'Poco',scores:{intrapersonal:2}},{id:'E',text:'Solo con letras',scores:{linguistic:2}}]},
+        {id:41,section:8,text:"¿Importancia del movimiento?",options:[{id:'A',text:'Fundamental',scores:{kinesthetic:3}},{id:'B',text:'Importante, ejercicio regular',scores:{kinesthetic:2}},{id:'C',text:'Moderada',scores:{kinesthetic:1}},{id:'D',text:'Prefiero sedentario',scores:{linguistic:1,logical:1}},{id:'E',text:'Depende de mi ánimo',scores:{intrapersonal:2}}]},
+        {id:42,section:8,text:"¿Tu coordinación física?",options:[{id:'A',text:'Excelente',scores:{kinesthetic:3}},{id:'B',text:'Buena',scores:{kinesthetic:2}},{id:'C',text:'Normal',scores:{kinesthetic:1}},{id:'D',text:'No es mi fuerte',scores:{kinesthetic:0}},{id:'E',text:'Mejor manos o deportes',scores:{kinesthetic:2}}]},
+        {id:43,section:8,text:"Cuando piensas, ¿tu cuerpo?",options:[{id:'A',text:'Me muevo, gesticulo',scores:{kinesthetic:3}},{id:'B',text:'Muy quieto',scores:{logical:2,intrapersonal:1}},{id:'C',text:'Manipulo objetos',scores:{kinesthetic:2}},{id:'D',text:'Cierro ojos y visualizo',scores:{visual:3}},{id:'E',text:'Hablo o muevo labios',scores:{linguistic:3}}]},
+        {id:44,section:8,text:"¿Cómo aprendes habilidad física?",options:[{id:'A',text:'Practicando directamente',scores:{kinesthetic:3}},{id:'B',text:'Viendo a otros',scores:{visual:3}},{id:'C',text:'Con instrucciones verbales',scores:{linguistic:3}},{id:'D',text:'Entendiendo la mecánica',scores:{logical:3}},{id:'E',text:'Con música/ritmo',scores:{musical:3}}]},
+        {id:45,section:8,text:"¿Frase sobre tu cuerpo?",options:[{id:'A',text:'Mi herramienta de expresión',scores:{kinesthetic:3}},{id:'B',text:'Vehículo de mi mente',scores:{intrapersonal:2,existential:1}},{id:'C',text:'El ejercicio me ayuda a pensar',scores:{kinesthetic:2,logical:1}},{id:'D',text:'Vivo en mi cabeza',scores:{intrapersonal:2,linguistic:1}},{id:'E',text:'Cuerpo y mente son uno',scores:{existential:3,kinesthetic:1}}]}
+      ],
+      pt: [
+        {id:1,section:0,text:"No tempo livre, qual atividade te atrai mais?",options:[{id:'A',text:'Ler, escrever ou podcasts',scores:{linguistic:3}},{id:'B',text:'Puzzles ou jogos de estratégia',scores:{logical:3}},{id:'C',text:'Desenhar, fotografar ou design',scores:{visual:3}},{id:'D',text:'Ouvir música ou tocar instrumento',scores:{musical:3}},{id:'E',text:'Esporte ou atividade física',scores:{kinesthetic:3}}]},
+        {id:2,section:0,text:"Em um evento social, onde te encontrariam?",options:[{id:'A',text:'Conversando com poucas pessoas',scores:{intrapersonal:2,interpersonal:1}},{id:'B',text:'No centro, conectando pessoas',scores:{interpersonal:3}},{id:'C',text:'Observando de um lugar tranquilo',scores:{intrapersonal:3}},{id:'D',text:'Perto da música',scores:{musical:2,kinesthetic:1}},{id:'E',text:'Prefiro evitar festas grandes',scores:{intrapersonal:2,naturalist:1}}]},
+        {id:3,section:0,text:"Que conteúdo você mais consome online?",options:[{id:'A',text:'Artigos e blogs',scores:{linguistic:3}},{id:'B',text:'Documentários e tutoriais',scores:{logical:2,naturalist:1}},{id:'C',text:'Arte visual e design',scores:{visual:3}},{id:'D',text:'Música e shows',scores:{musical:3}},{id:'E',text:'Filosofia e desenvolvimento pessoal',scores:{existential:3}}]},
+        {id:4,section:0,text:"Ao viajar, o que explora primeiro?",options:[{id:'A',text:'Museus e galerias',scores:{visual:2,linguistic:1}},{id:'B',text:'Parques naturais',scores:{naturalist:3}},{id:'C',text:'Cena musical local',scores:{musical:3}},{id:'D',text:'Atividades de aventura',scores:{kinesthetic:3}},{id:'E',text:'Conhecer pessoas locais',scores:{interpersonal:3}}]},
+        {id:5,section:0,text:"Que presente te faria mais feliz?",options:[{id:'A',text:'Um livro especial',scores:{linguistic:3}},{id:'B',text:'Algo tecnológico',scores:{logical:2,visual:1}},{id:'C',text:'Uma experiência',scores:{kinesthetic:2,musical:1}},{id:'D',text:'Algo com significado profundo',scores:{intrapersonal:2,existential:1}},{id:'E',text:'Tempo com pessoas queridas',scores:{interpersonal:3}}]},
+        {id:6,section:1,text:"Como aprende algo novo?",options:[{id:'A',text:'Lendo documentação',scores:{linguistic:3}},{id:'B',text:'Vídeos e diagramas',scores:{visual:3}},{id:'C',text:'Praticando diretamente',scores:{kinesthetic:3}},{id:'D',text:'Discutindo com alguém',scores:{interpersonal:2,linguistic:1}},{id:'E',text:'Entendendo a lógica',scores:{logical:3}}]},
+        {id:7,section:1,text:"Como lembra melhor?",options:[{id:'A',text:'Escrevendo ou repetindo',scores:{linguistic:3}},{id:'B',text:'Visualizando esquemas',scores:{visual:3}},{id:'C',text:'Associando com movimentos',scores:{kinesthetic:3}},{id:'D',text:'Criando melodias',scores:{musical:3}},{id:'E',text:'Conectando com o que sei',scores:{logical:2,intrapersonal:1}}]},
+        {id:8,section:1,text:"Como explicaria algo complexo?",options:[{id:'A',text:'Com analogias ou histórias',scores:{linguistic:3}},{id:'B',text:'Desenhando diagramas',scores:{visual:3}},{id:'C',text:'Com exemplos práticos',scores:{kinesthetic:3}},{id:'D',text:'Passo a passo lógico',scores:{logical:3}},{id:'E',text:'Adaptando ao ouvinte',scores:{interpersonal:3}}]},
+        {id:9,section:1,text:"O que te frustra em um curso?",options:[{id:'A',text:'Muita teoria',scores:{kinesthetic:3}},{id:'B',text:'Visuais pobres',scores:{visual:3}},{id:'C',text:'Não poder interagir',scores:{interpersonal:2,linguistic:1}},{id:'D',text:'Falta de estrutura',scores:{logical:3}},{id:'E',text:'Não entender o propósito',scores:{existential:3}}]},
+        {id:10,section:1,text:"Que tipo de livro prefere?",options:[{id:'A',text:'Romances bem escritos',scores:{linguistic:3}},{id:'B',text:'Não-ficção informativa',scores:{logical:2,linguistic:1}},{id:'C',text:'Livros ilustrados',scores:{visual:3}},{id:'D',text:'Filosofia e psicologia',scores:{existential:3}},{id:'E',text:'Guias práticos',scores:{kinesthetic:2,logical:1}}]},
+        {id:11,section:2,text:"Que tarefas te dão mais energia?",options:[{id:'A',text:'Escrever relatórios',scores:{linguistic:3}},{id:'B',text:'Analisar dados',scores:{logical:3}},{id:'C',text:'Criar conteúdo visual',scores:{visual:3}},{id:'D',text:'Reuniões e trabalho em equipe',scores:{interpersonal:3}},{id:'E',text:'Planejar estratégia',scores:{existential:2,logical:1}}]},
+        {id:12,section:2,text:"Seu estilo de liderança?",options:[{id:'A',text:'Defino objetivos e dou autonomia',scores:{intrapersonal:2,interpersonal:1}},{id:'B',text:'Facilito comunicação',scores:{interpersonal:3}},{id:'C',text:'Crio estruturas e métricas',scores:{logical:3}},{id:'D',text:'Inspiro com visão',scores:{existential:2,interpersonal:1}},{id:'E',text:'Trabalho lado a lado',scores:{kinesthetic:3}}]},
+        {id:13,section:2,text:"O que detecta fácil em reuniões?",options:[{id:'A',text:'Erros lógicos',scores:{logical:3}},{id:'B',text:'Estado emocional do grupo',scores:{interpersonal:3}},{id:'C',text:'Problemas visuais',scores:{visual:3}},{id:'D',text:'Falta de propósito',scores:{existential:3}},{id:'E',text:'Comunicação confusa',scores:{linguistic:3}}]},
+        {id:14,section:2,text:"Como organiza seu espaço?",options:[{id:'A',text:'Por categorias lógicas',scores:{logical:2,naturalist:1}},{id:'B',text:'Visualmente atraente',scores:{visual:3}},{id:'C',text:'Funcional e prático',scores:{kinesthetic:3}},{id:'D',text:'Com livros e notas',scores:{linguistic:3}},{id:'E',text:'Com plantas e luz natural',scores:{naturalist:3}}]},
+        {id:15,section:2,text:"Ante um conflito de equipe...",options:[{id:'A',text:'Analiso fatos objetivamente',scores:{logical:3}},{id:'B',text:'Converso com cada pessoa',scores:{interpersonal:3}},{id:'C',text:'Reflito minha parte',scores:{intrapersonal:3}},{id:'D',text:'Escrevo para esclarecer',scores:{linguistic:3}},{id:'E',text:'Proponho atividade conjunta',scores:{kinesthetic:2,interpersonal:1}}]},
+        {id:16,section:3,text:"Ante um problema complexo...",options:[{id:'A',text:'Divido em partes',scores:{logical:3}},{id:'B',text:'Visualizo com diagramas',scores:{visual:3}},{id:'C',text:'Converso com alguém',scores:{interpersonal:2,linguistic:1}},{id:'D',text:'Reflito sozinho',scores:{intrapersonal:3}},{id:'E',text:'Busco padrões similares',scores:{naturalist:2,logical:1}}]},
+        {id:17,section:3,text:"Como toma decisões?",options:[{id:'A',text:'Analiso prós e contras',scores:{logical:3}},{id:'B',text:'Confio na intuição',scores:{intrapersonal:2,kinesthetic:1}},{id:'C',text:'Consulto outros',scores:{interpersonal:3}},{id:'D',text:'Reflito o propósito',scores:{existential:3}},{id:'E',text:'Pesquiso a fundo',scores:{linguistic:2,logical:1}}]},
+        {id:18,section:3,text:"Quando algo dá errado...",options:[{id:'A',text:'Analiso o que falhou',scores:{logical:3}},{id:'B',text:'Processo minhas emoções',scores:{intrapersonal:3}},{id:'C',text:'Busco apoio em outros',scores:{interpersonal:3}},{id:'D',text:'Vejo como lição',scores:{existential:3}},{id:'E',text:'Passo à ação',scores:{kinesthetic:3}}]},
+        {id:19,section:3,text:"Que problemas gosta mais?",options:[{id:'A',text:'Lógicos ou matemáticos',scores:{logical:3}},{id:'B',text:'De design visual',scores:{visual:3}},{id:'C',text:'Conflitos interpessoais',scores:{interpersonal:3}},{id:'D',text:'Práticos com ação',scores:{kinesthetic:3}},{id:'E',text:'Dilemas éticos',scores:{existential:3}}]},
+        {id:20,section:3,text:"De onde vem sua criatividade?",options:[{id:'A',text:'Das palavras',scores:{linguistic:3}},{id:'B',text:'De imagens e arte',scores:{visual:3}},{id:'C',text:'Da música',scores:{musical:3}},{id:'D',text:'Do movimento',scores:{kinesthetic:3}},{id:'E',text:'De conversas',scores:{interpersonal:2,existential:1}}]},
+        {id:21,section:4,text:"Como expressa afeto?",options:[{id:'A',text:'Com palavras',scores:{linguistic:3}},{id:'B',text:'Com atos de serviço',scores:{kinesthetic:3}},{id:'C',text:'Com tempo de qualidade',scores:{interpersonal:3}},{id:'D',text:'Com presentes visuais',scores:{visual:2,interpersonal:1}},{id:'E',text:'Com contato físico',scores:{kinesthetic:2,interpersonal:1}}]},
+        {id:22,section:4,text:"O que valoriza em amizade?",options:[{id:'A',text:'Conversas estimulantes',scores:{linguistic:2,interpersonal:1}},{id:'B',text:'Lealdade e presença',scores:{interpersonal:3}},{id:'C',text:'Atividades compartilhadas',scores:{kinesthetic:3}},{id:'D',text:'Honestidade mútua',scores:{intrapersonal:2,interpersonal:1}},{id:'E',text:'Temas profundos',scores:{existential:3}}]},
+        {id:23,section:4,text:"Percebe fácil emoções dos outros?",options:[{id:'A',text:'Muito fácil, automático',scores:{interpersonal:3}},{id:'B',text:'Bem se presto atenção',scores:{interpersonal:2}},{id:'C',text:'Depende do contexto',scores:{interpersonal:1,intrapersonal:1}},{id:'D',text:'É difícil, prefiro direto',scores:{logical:2}},{id:'E',text:'Atento às minhas emoções',scores:{intrapersonal:3}}]},
+        {id:24,section:4,text:"Seu papel natural em grupos?",options:[{id:'A',text:'Mediador que busca harmonia',scores:{interpersonal:3}},{id:'B',text:'Estrategista que planeja',scores:{logical:3}},{id:'C',text:'Comunicador que articula',scores:{linguistic:3}},{id:'D',text:'Visionário que inspira',scores:{existential:3}},{id:'E',text:'Observador reflexivo',scores:{intrapersonal:3}}]},
+        {id:25,section:4,text:"Como lida com emoções difíceis?",options:[{id:'A',text:'Reflexão interna',scores:{intrapersonal:3}},{id:'B',text:'Conversando com alguém',scores:{interpersonal:3}},{id:'C',text:'Exercício físico',scores:{kinesthetic:3}},{id:'D',text:'Escrevendo',scores:{linguistic:3}},{id:'E',text:'Com música',scores:{musical:3}}]},
+        {id:26,section:5,text:"Reflete sobre seu propósito?",options:[{id:'A',text:'Constantemente',scores:{existential:3}},{id:'B',text:'Em momentos de mudança',scores:{existential:2,intrapersonal:1}},{id:'C',text:'Ocasionalmente',scores:{existential:1,intrapersonal:1}},{id:'D',text:'Raramente',scores:{kinesthetic:2}},{id:'E',text:'Só com outros',scores:{interpersonal:2}}]},
+        {id:27,section:5,text:"Conhece seus pontos fortes/fracos?",options:[{id:'A',text:'Muito bem, trabalho nisso',scores:{intrapersonal:3}},{id:'B',text:'Bastante bem',scores:{intrapersonal:2}},{id:'C',text:'Mais meus pontos fortes',scores:{intrapersonal:1}},{id:'D',text:'Dependo de feedback',scores:{interpersonal:2}},{id:'E',text:'Não dedico tempo a isso',scores:{kinesthetic:1,logical:1}}]},
+        {id:28,section:5,text:"Como recarrega energia?",options:[{id:'A',text:'Tempo sozinho',scores:{intrapersonal:3}},{id:'B',text:'Exercício',scores:{kinesthetic:3}},{id:'C',text:'Música',scores:{musical:3}},{id:'D',text:'Natureza',scores:{naturalist:3}},{id:'E',text:'Com pessoas queridas',scores:{interpersonal:3}}]},
+        {id:29,section:5,text:"O que te mantém acordado?",options:[{id:'A',text:'Perguntas sobre o sentido',scores:{existential:3}},{id:'B',text:'Problemas sem resolver',scores:{logical:3}},{id:'C',text:'Situações interpessoais',scores:{interpersonal:3}},{id:'D',text:'Ideias criativas',scores:{visual:2,kinesthetic:1}},{id:'E',text:'Raramente, durmo bem',scores:{kinesthetic:2}}]},
+        {id:30,section:5,text:"Como é seu diálogo interno?",options:[{id:'A',text:'Verbal, como conversa',scores:{linguistic:2,intrapersonal:1}},{id:'B',text:'Visual, em imagens',scores:{visual:3}},{id:'C',text:'Analítico, avaliando',scores:{logical:3}},{id:'D',text:'Emocional',scores:{intrapersonal:3}},{id:'E',text:'Musical, com melodias',scores:{musical:3}}]},
+        {id:31,section:6,text:"Conexão com a natureza?",options:[{id:'A',text:'Profunda, preciso dela',scores:{naturalist:3}},{id:'B',text:'Gosto de outdoor',scores:{naturalist:2,kinesthetic:1}},{id:'C',text:'Moderada',scores:{naturalist:1}},{id:'D',text:'Prefiro urbano',scores:{visual:1,logical:1}},{id:'E',text:'Mais com pessoas',scores:{interpersonal:2}}]},
+        {id:32,section:6,text:"Identifica padrões facilmente?",options:[{id:'A',text:'Muito fácil, natural',scores:{naturalist:2,logical:1}},{id:'B',text:'Bem se me concentro',scores:{logical:2}},{id:'C',text:'Depende do sistema',scores:{logical:1,visual:1}},{id:'D',text:'É difícil',scores:{interpersonal:1}},{id:'E',text:'Prefiro o conjunto',scores:{existential:2}}]},
+        {id:33,section:6,text:"Como organiza informação?",options:[{id:'A',text:'Por categorias lógicas',scores:{logical:2,naturalist:1}},{id:'B',text:'Por cores/aparência',scores:{visual:3}},{id:'C',text:'Por uso prático',scores:{kinesthetic:3}},{id:'D',text:'Por significado pessoal',scores:{intrapersonal:3}},{id:'E',text:'Por semelhanças naturais',scores:{naturalist:3}}]},
+        {id:34,section:6,text:"Identifica plantas/animais?",options:[{id:'A',text:'Sim, me interesso muito',scores:{naturalist:3}},{id:'B',text:'O básico',scores:{naturalist:2}},{id:'C',text:'Não especialmente',scores:{naturalist:0}},{id:'D',text:'Me interessa a ciência',scores:{logical:2,naturalist:1}},{id:'E',text:'Prefiro sua beleza',scores:{visual:2,existential:1}}]},
+        {id:35,section:6,text:"O clima te afeta?",options:[{id:'A',text:'Muito, sou sensível',scores:{naturalist:3,kinesthetic:1}},{id:'B',text:'Afeta meu humor',scores:{naturalist:2,intrapersonal:1}},{id:'C',text:'Me adapto bem',scores:{kinesthetic:2}},{id:'D',text:'Pouco',scores:{logical:2}},{id:'E',text:'Só se afeta planos',scores:{logical:1,kinesthetic:1}}]},
+        {id:36,section:7,text:"Papel da música na sua vida?",options:[{id:'A',text:'Central, sempre há música',scores:{musical:3}},{id:'B',text:'Importante em momentos',scores:{musical:2}},{id:'C',text:'Gosto às vezes',scores:{musical:1}},{id:'D',text:'Prefiro silêncio',scores:{naturalist:2,intrapersonal:1}},{id:'E',text:'Me distrai',scores:{logical:2}}]},
+        {id:37,section:7,text:"Lembra melodias facilmente?",options:[{id:'A',text:'Muito fácil, com detalhes',scores:{musical:3}},{id:'B',text:'As principais sim',scores:{musical:2}},{id:'C',text:'Reconheço mas não cantarolo',scores:{musical:1}},{id:'D',text:'É muito difícil',scores:{musical:0}},{id:'E',text:'Lembro melhor letras',scores:{linguistic:2}}]},
+        {id:38,section:7,text:"Toca algum instrumento?",options:[{id:'A',text:'Sim, ativamente',scores:{musical:3,kinesthetic:1}},{id:'B',text:'Casualmente ou no passado',scores:{musical:2}},{id:'C',text:'Não, mas gostaria',scores:{musical:1}},{id:'D',text:'Não, nunca me atraiu',scores:{musical:0}},{id:'E',text:'Prefiro cantar/ritmos',scores:{musical:2,kinesthetic:1}}]},
+        {id:39,section:7,text:"Reação à desafinação?",options:[{id:'A',text:'Me incomoda muito',scores:{musical:3}},{id:'B',text:'Noto mas tolero',scores:{musical:2}},{id:'C',text:'Às vezes noto',scores:{musical:1}},{id:'D',text:'Raramente percebo',scores:{musical:0}},{id:'E',text:'Me fixo na mensagem',scores:{linguistic:2}}]},
+        {id:40,section:7,text:"A música afeta seu humor?",options:[{id:'A',text:'Profundamente',scores:{musical:3,intrapersonal:1}},{id:'B',text:'Bastante',scores:{musical:2}},{id:'C',text:'Um pouco',scores:{musical:1}},{id:'D',text:'Pouco',scores:{intrapersonal:2}},{id:'E',text:'Só com letras',scores:{linguistic:2}}]},
+        {id:41,section:8,text:"Importância do movimento?",options:[{id:'A',text:'Fundamental',scores:{kinesthetic:3}},{id:'B',text:'Importante, exercício regular',scores:{kinesthetic:2}},{id:'C',text:'Moderada',scores:{kinesthetic:1}},{id:'D',text:'Prefiro sedentário',scores:{linguistic:1,logical:1}},{id:'E',text:'Depende do meu humor',scores:{intrapersonal:2}}]},
+        {id:42,section:8,text:"Sua coordenação física?",options:[{id:'A',text:'Excelente',scores:{kinesthetic:3}},{id:'B',text:'Boa',scores:{kinesthetic:2}},{id:'C',text:'Normal',scores:{kinesthetic:1}},{id:'D',text:'Não é meu forte',scores:{kinesthetic:0}},{id:'E',text:'Melhor mãos ou esportes',scores:{kinesthetic:2}}]},
+        {id:43,section:8,text:"Quando pensa, seu corpo?",options:[{id:'A',text:'Me movo, gesticulo',scores:{kinesthetic:3}},{id:'B',text:'Muito quieto',scores:{logical:2,intrapersonal:1}},{id:'C',text:'Manipulo objetos',scores:{kinesthetic:2}},{id:'D',text:'Fecho olhos e visualizo',scores:{visual:3}},{id:'E',text:'Falo ou movo lábios',scores:{linguistic:3}}]},
+        {id:44,section:8,text:"Como aprende habilidade física?",options:[{id:'A',text:'Praticando diretamente',scores:{kinesthetic:3}},{id:'B',text:'Vendo outros',scores:{visual:3}},{id:'C',text:'Com instruções verbais',scores:{linguistic:3}},{id:'D',text:'Entendendo a mecânica',scores:{logical:3}},{id:'E',text:'Com música/ritmo',scores:{musical:3}}]},
+        {id:45,section:8,text:"Frase sobre seu corpo?",options:[{id:'A',text:'Minha ferramenta de expressão',scores:{kinesthetic:3}},{id:'B',text:'Veículo da minha mente',scores:{intrapersonal:2,existential:1}},{id:'C',text:'O exercício me ajuda a pensar',scores:{kinesthetic:2,logical:1}},{id:'D',text:'Vivo na minha cabeça',scores:{intrapersonal:2,linguistic:1}},{id:'E',text:'Corpo e mente são um',scores:{existential:3,kinesthetic:1}}]}
+      ]
+    };
+
+    const intelligenceInfo = {
+      es: {
+        existential: { name: 'Existencial', subtitle: 'Inteligencia Filosófica', icon: '🌌', color: '#8B5CF6', gradient: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)', description: 'Capacidad para reflexionar sobre cuestiones profundas de la existencia y el propósito.', strengths: ['Pensamiento filosófico', 'Búsqueda de propósito', 'Visión trascendente'], careers: ['Coaching ejecutivo', 'Consultoría estratégica', 'Liderazgo transformacional', 'Filosofía', 'Psicología'] },
+        visual: { name: 'Visual-Espacial', subtitle: 'Inteligencia Visual', icon: '🎨', color: '#EC4899', gradient: 'linear-gradient(135deg, #EC4899 0%, #F43F5E 100%)', description: 'Habilidad para pensar en imágenes y percibir el mundo visual con precisión.', strengths: ['Pensamiento visual', 'Diseño', 'Orientación espacial'], careers: ['Diseño UX/UI', 'Arquitectura', 'Dirección de arte', 'Fotografía', 'Visualización de datos'] },
+        intrapersonal: { name: 'Intrapersonal', subtitle: 'Inteligencia Interior', icon: '🧘', color: '#6366F1', gradient: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)', description: 'Capacidad de autoconocimiento profundo y comprensión de las propias emociones.', strengths: ['Autoconocimiento', 'Reflexión', 'Autorregulación'], careers: ['Coaching personal', 'Psicoterapia', 'Escritura', 'Investigación', 'Emprendimiento'] },
+        interpersonal: { name: 'Interpersonal', subtitle: 'Inteligencia Social', icon: '🤝', color: '#F59E0B', gradient: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', description: 'Habilidad para entender a los demás y trabajar cooperativamente.', strengths: ['Empatía', 'Liderazgo', 'Comunicación', 'Negociación'], careers: ['Recursos Humanos', 'Management', 'Ventas consultivas', 'Mediación', 'Docencia'] },
+        kinesthetic: { name: 'Cinestésica', subtitle: 'Inteligencia Corporal', icon: '🏃', color: '#10B981', gradient: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', description: 'Capacidad de usar el cuerpo para expresar ideas y resolver problemas.', strengths: ['Coordinación', 'Destreza manual', 'Expresión corporal'], careers: ['Deportes', 'Fisioterapia', 'Cirugía', 'Artesanía', 'Entrenamiento personal'] },
+        logical: { name: 'Lógico-Matemática', subtitle: 'Inteligencia Analítica', icon: '🔢', color: '#3B82F6', gradient: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)', description: 'Capacidad de usar números, razonamiento lógico y pensamiento científico.', strengths: ['Análisis lógico', 'Resolución de problemas', 'Sistematización'], careers: ['Ingeniería', 'Ciencia de datos', 'Programación', 'Finanzas', 'Consultoría analítica'] },
+        naturalist: { name: 'Naturalista', subtitle: 'Inteligencia Natural', icon: '🌿', color: '#22C55E', gradient: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', description: 'Habilidad para reconocer y clasificar patrones en sistemas complejos.', strengths: ['Clasificación', 'Observación', 'Reconocimiento de patrones'], careers: ['Biología', 'Ecología', 'Medicina', 'Agricultura', 'Investigación ambiental'] },
+        linguistic: { name: 'Lingüística', subtitle: 'Inteligencia Verbal', icon: '📝', color: '#EF4444', gradient: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)', description: 'Capacidad de usar las palabras de manera efectiva, oral y escrita.', strengths: ['Expresión escrita', 'Oratoria', 'Idiomas'], careers: ['Escritura', 'Periodismo', 'Derecho', 'Traducción', 'Marketing de contenidos'] },
+        musical: { name: 'Musical', subtitle: 'Inteligencia Rítmica', icon: '🎵', color: '#A855F7', gradient: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)', description: 'Sensibilidad hacia el ritmo, tono, melodía y aspectos emocionales de la música.', strengths: ['Sentido del ritmo', 'Apreciación musical', 'Memoria auditiva'], careers: ['Música', 'Producción de audio', 'Terapia musical', 'Diseño de sonido', 'Podcasting'] }
+      },
+      pt: {
+        existential: { name: 'Existencial', subtitle: 'Inteligência Filosófica', icon: '🌌', color: '#8B5CF6', gradient: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)', description: 'Capacidade de refletir sobre questões profundas da existência e propósito.', strengths: ['Pensamento filosófico', 'Busca de propósito', 'Visão transcendente'], careers: ['Coaching executivo', 'Consultoria estratégica', 'Liderança transformacional', 'Filosofia', 'Psicologia'] },
+        visual: { name: 'Visual-Espacial', subtitle: 'Inteligência Visual', icon: '🎨', color: '#EC4899', gradient: 'linear-gradient(135deg, #EC4899 0%, #F43F5E 100%)', description: 'Habilidade para pensar em imagens e perceber o mundo visual com precisão.', strengths: ['Pensamento visual', 'Design', 'Orientação espacial'], careers: ['Design UX/UI', 'Arquitetura', 'Direção de arte', 'Fotografia', 'Visualização de dados'] },
+        intrapersonal: { name: 'Intrapessoal', subtitle: 'Inteligência Interior', icon: '🧘', color: '#6366F1', gradient: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)', description: 'Capacidade de autoconhecimento profundo e compreensão das próprias emoções.', strengths: ['Autoconhecimento', 'Reflexão', 'Autorregulação'], careers: ['Coaching pessoal', 'Psicoterapia', 'Escrita', 'Pesquisa', 'Empreendedorismo'] },
+        interpersonal: { name: 'Interpessoal', subtitle: 'Inteligência Social', icon: '🤝', color: '#F59E0B', gradient: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', description: 'Habilidade para entender os outros e trabalhar cooperativamente.', strengths: ['Empatia', 'Liderança', 'Comunicação', 'Negociação'], careers: ['Recursos Humanos', 'Gestão', 'Vendas consultivas', 'Mediação', 'Docência'] },
+        kinesthetic: { name: 'Cinestésica', subtitle: 'Inteligência Corporal', icon: '🏃', color: '#10B981', gradient: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', description: 'Capacidade de usar o corpo para expressar ideias e resolver problemas.', strengths: ['Coordenação', 'Destreza manual', 'Expressão corporal'], careers: ['Esportes', 'Fisioterapia', 'Cirurgia', 'Artesanato', 'Personal trainer'] },
+        logical: { name: 'Lógico-Matemática', subtitle: 'Inteligência Analítica', icon: '🔢', color: '#3B82F6', gradient: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)', description: 'Capacidade de usar números, raciocínio lógico e pensamento científico.', strengths: ['Análise lógica', 'Resolução de problemas', 'Sistematização'], careers: ['Engenharia', 'Ciência de dados', 'Programação', 'Finanças', 'Consultoria analítica'] },
+        naturalist: { name: 'Naturalista', subtitle: 'Inteligência Natural', icon: '🌿', color: '#22C55E', gradient: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', description: 'Habilidade para reconhecer e classificar padrões em sistemas complexos.', strengths: ['Classificação', 'Observação', 'Reconhecimento de padrões'], careers: ['Biologia', 'Ecologia', 'Medicina', 'Agricultura', 'Pesquisa ambiental'] },
+        linguistic: { name: 'Linguística', subtitle: 'Inteligência Verbal', icon: '📝', color: '#EF4444', gradient: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)', description: 'Capacidade de usar as palavras de maneira eficaz, oral e escrita.', strengths: ['Expressão escrita', 'Oratória', 'Idiomas'], careers: ['Escrita', 'Jornalismo', 'Direito', 'Tradução', 'Marketing de conteúdo'] },
+        musical: { name: 'Musical', subtitle: 'Inteligência Rítmica', icon: '🎵', color: '#A855F7', gradient: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)', description: 'Sensibilidade ao ritmo, tom, melodia e aspectos emocionais da música.', strengths: ['Senso de ritmo', 'Apreciação musical', 'Memória auditiva'], careers: ['Música', 'Produção de áudio', 'Musicoterapia', 'Design de som', 'Podcasting'] }
+      }
+    };
+
+    const profileTypes = {
+      es: {
+        'existential-visual': { title: 'Visionario Filosófico', emoji: '🔮', description: 'Combinas la búsqueda de propósito con el pensamiento visual.', advice: 'Busca roles de transformación, estrategia o diseño de experiencias.' },
+        'interpersonal-intrapersonal': { title: 'Líder Empático', emoji: '🌟', description: 'Tu autoconocimiento potencia tu capacidad de conectar con otros.', advice: 'Roles de coaching, mentoring o liderazgo de equipos.' },
+        'logical-visual': { title: 'Arquitecto de Sistemas', emoji: '🏗️', description: 'Visualizas estructuras lógicas complejas.', advice: 'Ideal para diseño de procesos o arquitectura de software.' },
+        'existential-intrapersonal': { title: 'Filósofo Reflexivo', emoji: '🧠', description: 'La introspección guía tu búsqueda de sentido.', advice: 'Consultoría, escritura o roles con profundidad y autonomía.' },
+        'linguistic-interpersonal': { title: 'Comunicador Nato', emoji: '🎙️', description: 'Las palabras son tu herramienta para conectar.', advice: 'Negociación, presentaciones o comunicación corporativa.' },
+        'default': { title: 'Perfil Multifacético', emoji: '✨', description: 'Tu combinación única te permite adaptarte a diversos contextos.', advice: 'Tu versatilidad es tu fortaleza.' }
+      },
+      pt: {
+        'existential-visual': { title: 'Visionário Filosófico', emoji: '🔮', description: 'Você combina a busca de propósito com o pensamento visual.', advice: 'Busque funções de transformação, estratégia ou design de experiências.' },
+        'interpersonal-intrapersonal': { title: 'Líder Empático', emoji: '🌟', description: 'Seu autoconhecimento potencializa sua conexão com outros.', advice: 'Funções de coaching, mentoring ou liderança de equipes.' },
+        'logical-visual': { title: 'Arquiteto de Sistemas', emoji: '🏗️', description: 'Você visualiza estruturas lógicas complexas.', advice: 'Ideal para design de processos ou arquitetura de software.' },
+        'existential-intrapersonal': { title: 'Filósofo Reflexivo', emoji: '🧠', description: 'A introspecção guia sua busca de sentido.', advice: 'Consultoria, escrita ou funções com profundidade e autonomia.' },
+        'linguistic-interpersonal': { title: 'Comunicador Nato', emoji: '🎙️', description: 'As palavras são sua ferramenta para conectar.', advice: 'Negociação, apresentações ou comunicação corporativa.' },
+        'default': { title: 'Perfil Multifacetado', emoji: '✨', description: 'Sua combinação única permite adaptação a diversos contextos.', advice: 'Sua versatilidade é sua fortaleza.' }
+      }
+    };
+
+    // ==================== STATE ====================
+    let currentLang = 'es';
+    let currentQuestion = 0;
+    let userName = '';
+    let scores = { linguistic: 0, logical: 0, visual: 0, musical: 0, kinesthetic: 0, interpersonal: 0, intrapersonal: 0, naturalist: 0, existential: 0 };
+
+    // ==================== FUNCTIONS ====================
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+      updateTranslations();
+    }
+
+    function updateTranslations() {
+      const t = translations[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (t[el.dataset.i18n]) el.innerHTML = t[el.dataset.i18n]; });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { if (t[el.dataset.i18nPlaceholder]) el.placeholder = t[el.dataset.i18nPlaceholder]; });
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function startTest() {
+      userName = document.getElementById('user-name').value.trim();
+      if (!userName) return;
+      currentQuestion = 0;
+      scores = { linguistic: 0, logical: 0, visual: 0, musical: 0, kinesthetic: 0, interpersonal: 0, intrapersonal: 0, naturalist: 0, existential: 0 };
+      showScreen('test-screen');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const questions = questionsData[currentLang];
+      const q = questions[currentQuestion];
+      const t = translations[currentLang];
+      document.getElementById('test-user').textContent = userName;
+      document.getElementById('test-section').textContent = t.sections[q.section];
+      document.getElementById('test-counter').textContent = (currentQuestion + 1) + ' / ' + questions.length;
+      document.getElementById('progress-fill').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+      document.getElementById('question-text').textContent = q.text;
+      document.getElementById('options-list').innerHTML = q.options.map(opt => '<button class="option-btn" onclick="selectOption(\'' + opt.id + '\', ' + JSON.stringify(opt.scores).replace(/"/g, '&quot;') + ')"><span class="option-letter">' + opt.id + '</span>' + opt.text + '</button>').join('');
+      document.getElementById('section-dots').innerHTML = Array.from({ length: 9 }, (_, i) => '<div class="section-dot' + (i < Math.floor(currentQuestion / 5) ? ' completed' : (i === Math.floor(currentQuestion / 5) ? ' current' : '')) + '"></div>').join('');
+    }
+
+    function selectOption(optionId, optionScores) {
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(btn => { btn.disabled = true; if (btn.querySelector('.option-letter').textContent === optionId) btn.classList.add('selected'); });
+      Object.entries(optionScores).forEach(([key, value]) => { scores[key] = (scores[key] || 0) + value; });
+      setTimeout(() => {
+        if (currentQuestion < questionsData[currentLang].length - 1) { currentQuestion++; renderQuestion(); }
+        else { showResults(); }
+      }, 500);
+    }
+
+    function calculateResults() {
+      const maxPossible = { linguistic: 30, logical: 32, visual: 30, musical: 24, kinesthetic: 32, interpersonal: 34, intrapersonal: 32, naturalist: 22, existential: 28 };
+      const info = intelligenceInfo[currentLang];
+      return Object.entries(scores).map(([key, value]) => ({ key, value, percentage: Math.min(100, Math.round((value / maxPossible[key]) * 100)), ...info[key] })).sort((a, b) => b.percentage - a.percentage);
+    }
+
+    function getStrengthLevel(percentage) {
+      const t = translations[currentLang];
+      if (percentage >= 70) return { label: t.levels.dominant, color: '#22C55E' };
+      if (percentage >= 50) return { label: t.levels.strong, color: '#3B82F6' };
+      if (percentage >= 30) return { label: t.levels.developing, color: '#F59E0B' };
+      return { label: t.levels.latent, color: '#6B7280' };
+    }
+
+    function getProfileType(results) {
+      const top2 = results.slice(0, 2).map(r => r.key);
+      const profiles = profileTypes[currentLang];
+      const combos = [['existential', 'visual'], ['interpersonal', 'intrapersonal'], ['logical', 'visual'], ['existential', 'intrapersonal'], ['linguistic', 'interpersonal']];
+      for (const combo of combos) { if (combo.every(c => top2.includes(c))) return profiles[combo.join('-')] || profiles['default']; }
+      return profiles['default'];
+    }
+
+    function showResults() {
+      showScreen('results-screen');
+      const results = calculateResults();
+      const profile = getProfileType(results);
+      const t = translations[currentLang];
+      document.getElementById('results-name').textContent = userName;
+      document.getElementById('profile-card').innerHTML = '<div class="profile-emoji-bg">' + profile.emoji + '</div><span class="profile-emoji">' + profile.emoji + '</span><h2 class="profile-title">' + profile.title + '</h2><p class="profile-description">' + profile.description + '</p><div class="profile-advice"><p>💡 <strong>' + t.advice + ':</strong> ' + profile.advice + '</p></div>';
+      document.getElementById('chart-items').innerHTML = results.map(intel => { const level = getStrengthLevel(intel.percentage); return '<div class="chart-item"><div class="chart-item-header"><div class="chart-item-left"><span class="chart-item-icon">' + intel.icon + '</span><span class="chart-item-name">' + intel.name + '</span></div><div class="chart-item-right"><span class="chart-item-level" style="color:' + level.color + '">' + level.label + '</span><span class="chart-item-percentage" style="color:' + intel.color + '">' + intel.percentage + '%</span></div></div><div class="chart-bar"><div class="chart-bar-fill" style="width:' + intel.percentage + '%;background:' + intel.gradient + '"></div></div></div>'; }).join('');
+      const dominant = results.filter(r => r.percentage >= 50);
+      document.getElementById('dominant-cards').innerHTML = dominant.map(intel => '<div class="intelligence-card" onclick="toggleDetails(\'' + intel.key + '\')"><div class="intelligence-card-glow" style="background:radial-gradient(circle,' + intel.color + ' 0%,transparent 70%)"></div><div class="intelligence-card-header"><span class="intelligence-card-icon">' + intel.icon + '</span><div class="intelligence-card-info"><h4 class="intelligence-card-name">' + intel.name + '</h4><p class="intelligence-card-subtitle" style="color:' + intel.color + '">' + intel.subtitle + '</p></div><span class="intelligence-card-percentage" style="color:' + intel.color + '">' + intel.percentage + '%</span></div><p class="intelligence-card-description">' + intel.description + '</p><div class="intelligence-card-tags">' + intel.strengths.map(s => '<span class="intelligence-tag" style="background:' + intel.color + '15;border:1px solid ' + intel.color + '30;color:' + intel.color + '">' + s + '</span>').join('') + '</div><div class="intelligence-card-details" id="details-' + intel.key + '"><p class="details-section-title">' + t.careers + '</p><p class="details-section-content">' + intel.careers.join(' • ') + '</p></div><div class="toggle-details" id="toggle-' + intel.key + '">' + t.moreInfo + '</div></div>').join('');
+      const developing = results.filter(r => r.percentage >= 30 && r.percentage < 50);
+      const latent = results.filter(r => r.percentage < 30);
+      let otherHTML = '';
+      if (developing.length > 0) { otherHTML += '<h4 class="other-section-title">' + t.developingTitle + '</h4><div class="other-items">' + developing.map(intel => '<div class="other-item"><span class="other-item-icon">' + intel.icon + '</span><span class="other-item-name">' + intel.name + '</span><span class="other-item-percentage" style="color:' + intel.color + '">' + intel.percentage + '%</span></div>').join('') + '</div>'; }
+      if (latent.length > 0) { otherHTML += '<h4 class="other-section-title">' + t.latentTitle + '</h4><div class="other-items">' + latent.map(intel => '<div class="other-item latent"><span class="other-item-icon">' + intel.icon + '</span><span class="other-item-name">' + intel.name + '</span><span class="other-item-percentage" style="color:rgba(255,255,255,0.4)">' + intel.percentage + '%</span></div>').join('') + '</div>'; }
+      document.getElementById('other-intelligences').innerHTML = otherHTML;
+      const topKeys = results.slice(0, 3).map(r => r.key);
+      const careerCats = currentLang === 'es' ? [{ icon: '💼', title: 'Liderazgo y Gestión', careers: ['Management', 'Coaching', 'RRHH', 'Dirección'] }, { icon: '🎨', title: 'Creatividad y Diseño', careers: ['Diseño UX/UI', 'Arquitectura', 'Fotografía', 'Arte'] }, { icon: '🔬', title: 'Análisis y Tecnología', careers: ['Ciencia de datos', 'Programación', 'Ingeniería', 'Finanzas'] }, { icon: '💬', title: 'Comunicación', careers: ['Escritura', 'Periodismo', 'Marketing', 'Relaciones públicas'] }] : [{ icon: '💼', title: 'Liderança e Gestão', careers: ['Gestão', 'Coaching', 'RH', 'Direção'] }, { icon: '🎨', title: 'Criatividade e Design', careers: ['Design UX/UI', 'Arquitetura', 'Fotografia', 'Arte'] }, { icon: '🔬', title: 'Análise e Tecnologia', careers: ['Ciência de dados', 'Programação', 'Engenharia', 'Finanças'] }, { icon: '💬', title: 'Comunicação', careers: ['Escrita', 'Jornalismo', 'Marketing', 'Relações públicas'] }];
+      let relevantCats = [];
+      if (topKeys.some(k => ['interpersonal', 'existential', 'intrapersonal'].includes(k))) relevantCats.push(careerCats[0]);
+      if (topKeys.some(k => ['visual', 'musical'].includes(k))) relevantCats.push(careerCats[1]);
+      if (topKeys.some(k => ['logical', 'naturalist'].includes(k))) relevantCats.push(careerCats[2]);
+      if (topKeys.some(k => ['linguistic', 'interpersonal'].includes(k))) relevantCats.push(careerCats[3]);
+      if (relevantCats.length === 0) relevantCats = careerCats.slice(0, 2);
+      document.getElementById('career-section').innerHTML = '<h3 class="career-title">' + t.careerTitle + '</h3><p class="career-intro">' + t.careerIntro + '</p><div class="career-grid">' + relevantCats.slice(0, 4).map(cat => '<div class="career-category"><div class="career-category-icon">' + cat.icon + '</div><h4 class="career-category-title">' + cat.title + '</h4><ul class="career-list">' + cat.careers.map(c => '<li>' + c + '</li>').join('') + '</ul></div>').join('') + '</div>';
+    }
+
+    function toggleDetails(key) {
+      const details = document.getElementById('details-' + key);
+      const toggle = document.getElementById('toggle-' + key);
+      const t = translations[currentLang];
+      if (details.classList.contains('show')) { details.classList.remove('show'); toggle.textContent = t.moreInfo; }
+      else { details.classList.add('show'); toggle.textContent = t.lessInfo; }
+    }
+
+    function restartTest() {
+      currentQuestion = 0;
+      scores = { linguistic: 0, logical: 0, visual: 0, musical: 0, kinesthetic: 0, interpersonal: 0, intrapersonal: 0, naturalist: 0, existential: 0 };
+      document.getElementById('user-name').value = '';
+      document.getElementById('start-btn').disabled = true;
+      showScreen('welcome-screen');
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      const nameInput = document.getElementById('user-name');
+      const startBtn = document.getElementById('start-btn');
+      nameInput.addEventListener('input', () => { startBtn.disabled = !nameInput.value.trim(); });
+      nameInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && nameInput.value.trim()) startTest(); });
+      startBtn.addEventListener('click', startTest);
+      updateTranslations();
+    });
+  </script>
+</body>
+</html>
